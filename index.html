@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>台灣特有種圖鑑｜只在台灣看得到的生命</title>
+<meta name="description" content="24 種台灣特有種與特有亞種圖鑑：保育等級、海拔、棲地、分布示意與猜猜我是誰測驗。">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Noto Sans TC","PingFang TC",sans-serif;background:#0e1f16;color:#eaf5ec;line-height:1.55}
+a{color:#9be15d}header{padding:2rem 1rem 1rem;text-align:center;background:radial-gradient(900px 400px at 50% -10%,#2e7d4f55,transparent),linear-gradient(180deg,#14301f,#0e1f16)}
+h1{margin:.2rem 0;font-size:clamp(1.8rem,6vw,3rem)} .sub{color:#b9d8c0;max-width:720px;margin:.4rem auto}
+.stats{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;margin:1rem 0}.stat{background:#ffffff14;border:1px solid #ffffff22;border-radius:14px;padding:.5rem 1rem}.stat b{font-size:1.3rem;color:#ffd166}
+main{max-width:1100px;margin:0 auto;padding:1rem}
+.panel{background:#162b1e;border:1px solid #ffffff1f;border-radius:18px;padding:1rem;margin:1rem 0}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.7rem}
+label{font-size:.85rem;color:#b9d8c0;display:block}select,input{width:100%;padding:.65rem;border-radius:10px;border:1px solid #ffffff33;background:#0e1f16;color:#eaf5ec;font-size:1rem;margin-top:.25rem}
+.chips{display:flex;gap:.45rem;flex-wrap:wrap;margin:.8rem 0}.chip{border:1px solid #ffffff33;background:transparent;color:#eaf5ec;border-radius:999px;padding:.4rem .85rem;cursor:pointer;font-size:.95rem}.chip[aria-pressed="true"]{background:#2e7d4f;border-color:#9be15d;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1rem}
+.card{background:#1a3524;border:1px solid #ffffff1c;border-radius:18px;padding:1rem;cursor:pointer;text-align:left;color:inherit;width:100%;font:inherit}.card:hover,.card:focus{border-color:#9be15d;outline:none}
+.emoji{font-size:2.6rem}.card h3{margin:.3rem 0 0;font-size:1.25rem}.latin{font-style:italic;color:#b9d8c0;font-size:.9rem}
+.badges{display:flex;gap:.35rem;flex-wrap:wrap;margin:.55rem 0}.badge{font-size:.78rem;padding:.15rem .55rem;border-radius:999px;background:#ffffff18}.badge.i{background:#8e2f2f}.badge.ii{background:#8a5a12}.badge.iii{background:#6b6b1e}.badge.gen{background:#2c5f4a}.badge.iucn{background:#26436b}
+.altbar{height:8px;background:#ffffff1a;border-radius:99px;position:relative;margin:.35rem 0}.altbar i{position:absolute;top:0;height:100%;background:linear-gradient(90deg,#9be15d,#ffd166,#ff8a5b);border-radius:99px}
+.small{font-size:.88rem;color:#c9e4d0}.muted{color:#9db8a5;font-size:.88rem}
+#detail{display:none}#detail.open{display:block}.detail-grid{display:grid;grid-template-columns:1fr;gap:1rem}@media(min-width:760px){.detail-grid{grid-template-columns:1.4fr 1fr}}
+table{width:100%;border-collapse:collapse}th,td{padding:.45rem .5rem;border-bottom:1px solid #ffffff1c;text-align:left;vertical-align:top}th{color:#b9d8c0;white-space:nowrap;width:7.5em}
+button.action{background:#2e7d4f;color:#fff;border:0;border-radius:12px;padding:.7rem 1.2rem;font-size:1rem;cursor:pointer;font-weight:700}button.action:hover{background:#37955f}
+button.ghost{background:transparent;color:#eaf5ec;border:1px solid #ffffff44;border-radius:12px;padding:.65rem 1.1rem;cursor:pointer;font-size:1rem}
+.quiz-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.6rem;margin:.8rem 0}
+.quiz-opt{padding:.9rem;border-radius:14px;border:1px solid #ffffff33;background:#0e1f16;color:#eaf5ec;cursor:pointer;font-size:1.05rem}.quiz-opt.correct{background:#2e7d4f;border-color:#9be15d}.quiz-opt.wrong{background:#7a2b2b;border-color:#ff8a8a}.quiz-opt:disabled{opacity:.85;cursor:default}
+.clue{background:#0e1f16;border-left:4px solid #ffd166;padding:.6rem .9rem;border-radius:0 12px 12px 0;margin:.5rem 0}
+footer{max-width:1100px;margin:0 auto;padding:1.5rem 1rem 3rem;color:#9db8a5;font-size:.9rem;border-top:1px solid #ffffff1c}
+.empty{text-align:center;padding:2.5rem 1rem;color:#b9d8c0}
+</style>
+</head>
+<body>
+<header>
+  <div style="font-size:2.4rem">🦉🌿🐻</div>
+  <h1>台灣特有種圖鑑</h1>
+  <p class="sub">全世界只有台灣才有的生命——特有種與特有亞種精選 24 種。依類別、保育等級與海拔篩選，點開看分布示意，最後來玩「猜猜我是誰」。</p>
+  <div class="stats" id="stats"></div>
+  <p class="muted">⚠️ 保育等級與 IUCN 評估為約略整理（教學用途），以農業部林業及自然保育署與 IUCN 官方公告為準。</p>
+</header>
+<main>
+  <section class="panel" aria-label="篩選">
+    <div class="controls">
+      <label>🔍 搜尋（中文／學名／特徵）<input id="searchInput" type="search" placeholder="例如：藍鵲、mikado、溪流"></label>
+      <label>保育等級（台灣，約略）
+        <select id="statusFilter">
+          <option value="all">全部等級</option>
+          <option value="I">第 I 級・瀕臨絕種</option>
+          <option value="II">第 II 級・珍貴稀有</option>
+          <option value="III">第 III 級・其他應予保育</option>
+          <option value="一般類">一般類（未列保育類）</option>
+        </select></label>
+      <label>海拔帶
+        <select id="altFilter">
+          <option value="all">全部海拔</option>
+          <option value="low">低海拔（&lt; 1,000 m）</option>
+          <option value="mid">中海拔（1,000–2,500 m）</option>
+          <option value="high">高海拔（&gt; 2,500 m）</option>
+        </select></label>
+      <label>排序
+        <select id="sortSelect">
+          <option value="default">圖鑑順序</option>
+          <option value="altAsc">海拔由低到高</option>
+          <option value="altDesc">海拔由高到低</option>
+          <option value="status">保育等級優先</option>
+          <option value="name">名稱筆畫（近似）</option>
+        </select></label>
+    </div>
+    <div class="chips" id="catChips" role="group" aria-label="類別"></div>
+    <p class="small" id="resultCount" aria-live="polite"></p>
+  </section>
+
+  <section class="panel" id="detail" aria-live="polite"></section>
+
+  <section class="grid" id="grid"></section>
+  <div class="empty" id="empty" hidden>🌫️ 找不到符合的物種，試著放寬篩選條件。</div>
+
+  <section class="panel" id="quizPanel">
+    <h2>🎭 猜猜我是誰</h2>
+    <p class="small">看線索猜物種：答對得分，線索一條條揭露——越早答對分數越高（只看 1 條線索答對 30 分、每多看一條少 10 分，最低 10 分）。</p>
+    <p class="small" id="quizScore">尚未開始</p>
+    <div id="quizBody"><button class="action" id="quizStart">開始測驗</button></div>
+  </section>
+
+  <section class="panel">
+    <h2>📚 小知識：什麼是「特有種」？</h2>
+    <p class="small">特有種（endemic species）指自然分布僅限於某個地理區域的物種；「特有亞種」則是某物種在台灣演化出的獨特亞種。台灣因高山、冰河期避難所與島嶼隔離，孕育了極高的特有比例。本圖鑑標示每種的「特有種／特有亞種」身分；像石虎、黑面琵鷺雖珍貴，但分布跨出台灣，不算特有種，故未收錄。</p>
+    <p class="small">保育等級：台灣依《野生動物保育法》分第 I 級（瀕臨絕種）、第 II 級（珍貴稀有）、第 III 級（其他應予保育）；植物另有文化資產保存法等保護。IUCN 紅皮書分級：CR 極危、EN 瀕危、VU 易危、NT 近危、LC 無危。本頁數值為約略整理，以官方公告為準。</p>
+  </section>
+</main>
+<footer>
+  <p><strong>免責聲明</strong>：本站為非官方、非營利教育用途之個人整理網站，與農業部、林業及自然保育署、國家公園署及 IUCN 無關。物種保育等級、IUCN 評估、海拔與分布均為約略示意，可能與最新官方公告不同，請以官方公告為準。分布圖為示意圖，非精確分布範圍。</p>
+  <p>野外觀察請保持距離、不餵食、不捕捉、不干擾繁殖；保育類野生動物受法律保護，違法獵捕、買賣將受處罰。發現受傷野生動物請聯繫地方政府或野生動物救傷單位。</p>
+</footer>
+<script>
+'use strict';
+// 保育等級/IUCN/海拔為約略整理（教學用途），以官方公告為準。
+const SPECIES=[
+{id:'black-bear',name:'台灣黑熊',latin:'Ursus thibetanus formosanus',cat:'哺乳類',emoji:'🐻',type:'特有亞種',tw:'I',iucn:'VU',altMin:1000,altMax:3500,habitat:'中高海拔原始闊葉林、針闊葉混合林',regions:['中','南','東'],features:'胸前白色 V 字型（或新月型）斑紋是招牌標誌；體型為台灣最大型陸生食肉目，雜食，主食植物果實與嫩芽。',fun:'台灣黑熊是台灣唯一原生熊類，野外族群估計僅數百隻（約略）。'},
+{id:'macaque',name:'台灣獼猴',latin:'Macaca cyclopis',cat:'哺乳類',emoji:'🐒',type:'特有種',tw:'一般類',iucn:'LC',altMin:0,altMax:3600,habitat:'低至高海拔森林、岩壁與溪谷',regions:['北','中','南','東'],features:'台灣唯一原生靈長類；臉部粉紅、臀部有胼胝，群居生活，食性廣泛。',fun:'2019 年起由保育類調整為一般類野生動物（約略，以公告為準），仍受野保法一般保護。'},
+{id:'sambar',name:'台灣水鹿',latin:'Rusa unicolor swinhoii',cat:'哺乳類',emoji:'🦌',type:'特有亞種',tw:'II',iucn:'VU',altMin:1500,altMax:3800,habitat:'高海拔草原、森林邊緣與水源附近',regions:['中','南','東'],features:'台灣體型最大的草食哺乳動物，雄鹿有三叉鹿角；喜在泥沼打滾（泥浴）驅蟲防曬。',fun:'玉山、雪山高山草原是觀察水鹿的熱點，晨昏最活躍。'},
+{id:'serow',name:'台灣長鬃山羊',latin:'Capricornis swinhoei',cat:'哺乳類',emoji:'🐐',type:'特有種',tw:'II',iucn:'LC',altMin:200,altMax:3800,habitat:'陡峭岩壁、原始森林',regions:['北','中','南','東'],features:'頸背有鬃毛、眼下有眶下腺；蹄緣堅硬，擅長攀爬近乎垂直的岩壁。',fun:'舊稱「台灣羚羊」，其實是牛科動物，與山羊親緣較遠。'},
+{id:'hare',name:'台灣野兔',latin:'Lepus sinensis formosus',cat:'哺乳類',emoji:'🐇',type:'特有亞種',tw:'一般類',iucn:'LC',altMin:0,altMax:1500,habitat:'低海拔草生地、農墾地與林緣',regions:['北','中','南','東'],features:'耳尖黑色、尾巴短小；夜行性，幼兔出生即有毛、能睜眼（早熟型）。',fun:'與寵物兔不同，野兔不挖洞築巢，幼兔藏身草叢由母兔定時哺乳。'},
+{id:'mole',name:'台灣鼴鼠',latin:'Mogera insularis',cat:'哺乳類',emoji:'🦡',type:'特有種',tw:'一般類',iucn:'LC',altMin:0,altMax:2000,habitat:'平地至中海拔鬆軟土壤、農地與草原',regions:['北','中','南','東'],features:'前掌寬大如鏟、眼睛退化；終生地下生活，挖掘隧道覓食蚯蚓與昆蟲幼蟲。',fun:'地表隆起的土堆（鼴鼠丘）是牠活動的線索，牠其實是食蟲目、不是老鼠。'},
+{id:'blue-magpie',name:'台灣藍鵲',latin:'Urocissa caerulea',cat:'鳥類',emoji:'🐦',type:'特有種',tw:'II',iucn:'LC',altMin:0,altMax:1800,habitat:'低中海拔闊葉林、郊山與校園綠地',regions:['北','中','南','東'],features:'寶藍色羽色、紅喙紅腳、長尾羽末端白色；群體合作育雛，繁殖期護巢凶猛。',fun:'曾在票選中獲選為「台灣國鳥」代表（非官方），英文名 Taiwan Blue Magpie。'},
+{id:'mikado',name:'帝雉',latin:'Syrmaticus mikado',cat:'鳥類',emoji:'🦚',type:'特有種',tw:'I',iucn:'NT',altMin:1800,altMax:3300,habitat:'中高海拔針闊葉混合林、林道邊緣',regions:['中','南','東'],features:'雄鳥深藍紫色金屬光澤、尾羽黑白相間極長；雌鳥褐色斑紋利於偽裝。台灣特有雉類中海拔分布最高。',fun:'曾登上千元鈔票背面，與玉山同框，是台灣高山象徵。'},
+{id:'swinhoe-pheasant',name:'藍腹鷴',latin:'Lophura swinhoii',cat:'鳥類',emoji:'🐓',type:'特有種',tw:'II',iucn:'LC',altMin:300,altMax:2300,habitat:'中低海拔原始闊葉林底層',regions:['北','中','南','東'],features:'雄鳥藍色腹部、白色背部與冠羽、紅色臉部裸皮；雌鳥褐色。晨昏在林道邊覓食。',fun:'學名紀念英國博物學家斯文豪（Swinhoe），他是台灣鳥類研究的先驅。'},
+{id:'white-eared-sibia',name:'白耳畫眉',latin:'Heterophasia auricularis',cat:'鳥類',emoji:'🕊️',type:'特有種',tw:'II',iucn:'LC',altMin:1000,altMax:2800,habitat:'中高海拔闊葉林樹冠層',regions:['北','中','南','東'],features:'白色眉線如白耳、頭黑身灰褐；鳴聲清脆多變，是中海拔森林最常見的聲音之一。',fun:'冬季會降遷到較低海拔，常成群在樹冠活動。'},
+{id:'salmon',name:'櫻花鉤吻鮭',latin:'Oncorhynchus masou formosanus',cat:'魚類',emoji:'🐟',type:'特有亞種',tw:'I',iucn:'CR',altMin:1500,altMax:2500,habitat:'大甲溪上游高山冷水溪流（七家灣溪等）',regions:['中'],features:'冰河時期孑遺生物，陸封型鮭魚；體側有橢圓斑紋，繁殖期雄魚下頜鉤曲、體色轉紅。',fun:'國寶魚！曾瀕臨絕種，經復育與棲地保護族群逐漸回升（數量為約略）。'},
+{id:'taipei-frog',name:'台北樹蛙',latin:'Zhangixalus taipeianus',cat:'兩棲類',emoji:'🐸',type:'特有種',tw:'III',iucn:'LC',altMin:0,altMax:1000,habitat:'低海拔闊葉林、竹林與積水窪地（北部為主）',regions:['北','中'],features:'翠綠色背部、虹膜金黃；冬季繁殖，雄蛙在泥土中挖洞築巢、雌蛙產卵泡。',fun:'少數在冬天繁殖的樹蛙，叫聲如「給、給、給」。'},
+{id:'farmland-frog',name:'諸羅樹蛙',latin:'Zhangixalus arvalis',cat:'兩棲類',emoji:'🌾',type:'特有種',tw:'II',iucn:'EN',altMin:0,altMax:300,habitat:'嘉南平原竹林、果園與農墾地積水處',regions:['中','南'],features:'腹部白色、體側有白線；僅分布於雲林、嘉義、台南平原（諸羅古地名），棲地破碎化嚴重。',fun:'台灣唯一以「諸羅」命名的特有蛙，是平原農地生態的指標物種。'},
+{id:'salamander',name:'台灣山椒魚',latin:'Hynobius formosanus',cat:'兩棲類',emoji:'🦎',type:'特有種',tw:'I',iucn:'EN',altMin:2000,altMax:3600,habitat:'高海拔溪流源頭、潮濕石縫與苔蘚下',regions:['中','東'],features:'有尾兩棲類，體長約 6–8 cm，皮膚光滑濕潤；冰河孑遺，分布侷限於中央山脈高山。',fun:'山椒魚是「活化石」級生物，對水質與溫度極敏感，是高山溪流健康指標。'},
+{id:'swinhoe-lizard',name:'斯文豪氏攀蜥',latin:'Diploderma swinhonis',cat:'爬蟲類',emoji:'🦎',type:'特有種',tw:'一般類',iucn:'LC',altMin:0,altMax:2000,habitat:'低中海拔森林、樹幹與步道邊',regions:['北','中','南','東'],features:'雄蜥喉部有黃斑、背部有菱形斑；受驚時會做伏地挺身般的展示動作。',fun:'是台灣最常見的攀蜥，校園與郊山步道常可見牠曬太陽。'},
+{id:'grass-lizard',name:'台灣草蜥',latin:'Takydromus formosanus',cat:'爬蟲類',emoji:'🌿',type:'特有種',tw:'一般類',iucn:'LC',altMin:0,altMax:1500,habitat:'草生地、灌叢與林緣',regions:['北','中','南','東'],features:'尾巴極長（可達體長 2–3 倍），在草葉間平衡移動；體色褐綠融入草叢。',fun:'超長尾巴讓牠能在草叢「游泳」般穿梭，斷尾可再生。'},
+{id:'slug-snake',name:'台灣鈍頭蛇',latin:'Pareas formosensis',cat:'爬蟲類',emoji:'🐌',type:'特有種',tw:'一般類',iucn:'LC',altMin:300,altMax:2000,habitat:'中低海拔潮濕森林、溪邊灌叢',regions:['北','中','南','東'],features:'頭部鈍圓、無毒，專吃蝸牛與蛞蝓；下頜牙齒左右不對稱，適應掏食螺肉。',fun:'演化出「右撇子」牙齒對付右旋螺殼，是演化生物學的經典案例。'},
+{id:'broadtail',name:'寬尾鳳蝶',latin:'Papilio maraho',cat:'昆蟲',emoji:'🦋',type:'特有種',tw:'I',iucn:'EN',altMin:1000,altMax:2500,habitat:'中海拔原始闊葉林（有台灣檫樹處）',regions:['北','中','東'],features:'後翅尾突寬大、具兩條翅脈貫穿（鳳蝶中罕見）；幼蟲僅取食台灣檫樹葉。',fun:'台灣唯一被列入 CITES 附錄的昆蟲（約略），是昆蟲保育的旗艦物種。'},
+{id:'pleione',name:'台灣一葉蘭',latin:'Pleione formosana',cat:'植物',emoji:'🌸',type:'特有種',tw:'II',iucn:'VU',altMin:1500,altMax:2500,habitat:'中海拔雲霧帶岩壁與樹幹附生',regions:['中','東'],features:'每年只長一片葉、花朵粉紅如蘭；假球莖儲水，冬季休眠。阿里山一帶著名。',fun:'因園藝採集壓力大受保護，野外請勿採摘，欣賞拍照即可。'},
+{id:'taiwania',name:'台灣杉',latin:'Taiwania cryptomerioides',cat:'植物',emoji:'🌲',type:'特有種',tw:'II',iucn:'VU',altMin:1800,altMax:2600,habitat:'中高海拔雲霧帶針闊葉混合林',regions:['中','南','東'],features:'台灣最高大的樹種之一，樹幹通直可逾 50 m；屬名 Taiwania 直接以台灣命名。',fun:'是少數以「台灣」為屬名的植物，冰河孑遺的活化石。'},
+{id:'red-cypress',name:'紅檜',latin:'Chamaecyparis formosensis',cat:'植物',emoji:'🪵',type:'特有種',tw:'II',iucn:'EN',altMin:1700,altMax:2900,habitat:'中高海拔雲霧帶原始林',regions:['北','中','南','東'],features:'木材富含檜木醇、香氣濃郁且耐腐；阿里山神木即為紅檜，樹齡可達千年。',fun:'日治時期大量砍伐，如今原始檜木林是台灣最珍貴的森林資產之一。'},
+{id:'juniper',name:'玉山圓柏',latin:'Juniperus morrisonicola',cat:'植物',emoji:'🏔️',type:'特有種',tw:'一般類',iucn:'LC',altMin:3000,altMax:3950,habitat:'高山岩屑地、玉山主峰附近',regions:['中','南','東'],features:'台灣分布海拔最高的木本植物；匍匐或直立，生長極緩慢，枝幹扭曲抗風。',fun:'在玉山山頂附近仍可見其身影，是「站得最高」的台灣樹木。'},
+{id:'fir',name:'台灣冷杉',latin:'Abies kawakamii',cat:'植物',emoji:'🎄',type:'特有種',tw:'一般類',iucn:'NT',altMin:2800,altMax:3600,habitat:'高海拔冷杉林帶（森林界線附近）',regions:['中','南','東'],features:'葉片背面有兩條白色氣孔帶，毬果直立向上；構成台灣最高海拔的森林帶。',fun:'冷杉林上緣即森林界線，再往上就是玉山圓柏與高山草原。'},
+{id:'beech',name:'台灣水青岡',latin:'Fagus hayatae',cat:'植物',emoji:'🍂',type:'特有種',tw:'II',iucn:'VU',altMin:1300,altMax:2000,habitat:'北部中海拔山稜雲霧帶（插天山、北插天山等）',regions:['北'],features:'冰河孑遺的山毛櫸屬植物，秋天葉片轉金黃；分布侷限、族群破碎。',fun:'「台灣山毛櫸」秋日金黃步道是北部登山熱門景點（約略分布）。'}
+];
+const CATS=['全部','哺乳類','鳥類','魚類','兩棲類','爬蟲類','昆蟲','植物'];
+const TW_LABEL={I:'第 I 級・瀕臨絕種',II:'第 II 級・珍貴稀有',III:'第 III 級・其他應予保育','一般類':'一般類'};
+const STATUS_RANK={I:0,II:1,III:2,'一般類':3};
+const REGION_POS={'北':[62,52],'中':[55,120],'南':[50,196],'東':[88,140]};
+const state={cat:'全部',status:'all',alt:'all',q:'',sort:'default',selectedId:null};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function inAltBand(sp,band){
+  if(band==='all')return true;
+  if(band==='low')return sp.altMin<1000;
+  if(band==='mid')return sp.altMax>=1000&&sp.altMin<=2500;
+  if(band==='high')return sp.altMax>2500;
+  return true;
+}
+function filterSpecies(f){
+  f=f||state;
+  const q=(f.q||'').trim().toLowerCase();
+  let list=SPECIES.filter(sp=>
+    (f.cat==='全部'||!f.cat||sp.cat===f.cat)&&
+    (f.status==='all'||!f.status||sp.tw===f.status)&&
+    inAltBand(sp,f.alt||'all')&&
+    (!q||(sp.name+' '+sp.latin+' '+sp.features+' '+sp.habitat+' '+sp.cat).toLowerCase().includes(q))
+  );
+  const sort=f.sort||'default';
+  if(sort==='altAsc')list=[...list].sort((a,b)=>a.altMin-b.altMin||a.altMax-b.altMax);
+  else if(sort==='altDesc')list=[...list].sort((a,b)=>b.altMax-a.altMax||b.altMin-a.altMin);
+  else if(sort==='status')list=[...list].sort((a,b)=>STATUS_RANK[a.tw]-STATUS_RANK[b.tw]);
+  else if(sort==='name')list=[...list].sort((a,b)=>a.name.localeCompare(b.name,'zh-Hant'));
+  return list;
+}
+function altBar(sp){
+  const lo=Math.max(0,Math.min(100,sp.altMin/4000*100)),hi=Math.max(lo+2,Math.min(100,sp.altMax/4000*100));
+  return `<div class="altbar" title="海拔 ${sp.altMin}–${sp.altMax} m（約略）"><i style="left:${lo}%;width:${hi-lo}%"></i></div>`;
+}
+function badges(sp){
+  const cls=sp.tw==='I'?'i':sp.tw==='II'?'ii':sp.tw==='III'?'iii':'gen';
+  return `<div class="badges"><span class="badge">${esc(sp.cat)}</span><span class="badge">${esc(sp.type)}</span><span class="badge ${cls}">${esc(TW_LABEL[sp.tw])}（約略）</span><span class="badge iucn">IUCN ${esc(sp.iucn)}（約略）</span></div>`;
+}
+function renderStats(){
+  const iCount=SPECIES.filter(s=>s.tw==='I').length;
+  const cats=new Set(SPECIES.map(s=>s.cat)).size;
+  $('stats').innerHTML=`<span class="stat"><b>${SPECIES.length}</b> 種收錄</span><span class="stat"><b>${cats}</b> 大類別</span><span class="stat"><b>${iCount}</b> 種第 I 級保育（約略）</span><span class="stat"><b>3,950 m</b> 最高分布（玉山圓柏，約略）</span>`;
+}
+function renderChips(){
+  $('catChips').innerHTML=CATS.map(c=>{
+    const n=c==='全部'?SPECIES.length:SPECIES.filter(s=>s.cat===c).length;
+    return `<button class="chip" data-cat="${c}" aria-pressed="${state.cat===c}">${c}（${n}）</button>`;
+  }).join('');
+  document.querySelectorAll('[data-cat]').forEach(b=>b.addEventListener('click',()=>{state.cat=b.dataset.cat;render();}));
+}
+function render(){
+  renderChips();
+  const list=filterSpecies();
+  $('resultCount').textContent=`顯示 ${list.length} / ${SPECIES.length} 種`;
+  $('empty').hidden=list.length>0;
+  $('grid').innerHTML=list.map(sp=>`
+    <button class="card" data-species="${sp.id}" aria-label="${esc(sp.name)}">
+      <div class="emoji">${sp.emoji}</div><h3>${esc(sp.name)}</h3>
+      <div class="latin">${esc(sp.latin)}</div>${badges(sp)}
+      <div class="small">⛰️ 海拔約 ${sp.altMin.toLocaleString()}–${sp.altMax.toLocaleString()} m</div>${altBar(sp)}
+      <div class="small">🏞️ ${esc(sp.habitat)}</div>
+    </button>`).join('');
+  document.querySelectorAll('[data-species]').forEach(el=>el.addEventListener('click',()=>selectSpecies(el.dataset.species)));
+}
+function distSVG(sp){
+  // 示意台灣輪廓 + 依區域打點（確定性抖動，僅示意非精確分布）
+  let seed=0;for(const ch of sp.id)seed=(seed*31+ch.charCodeAt(0))%997;
+  const rnd=()=>{seed=(seed*73+41)%997;return seed/997;};
+  let dots='';
+  sp.regions.forEach(r=>{
+    const [cx,cy]=REGION_POS[r];
+    for(let i=0;i<7;i++){
+      const x=(cx+(rnd()-0.5)*26).toFixed(1),y=(cy+(rnd()-0.5)*34).toFixed(1);
+      dots+=`<circle cx="${x}" cy="${y}" r="3.2" fill="#ffd166" opacity="0.85"/>`;
+    }
+  });
+  return `<svg viewBox="0 0 140 250" width="170" role="img" aria-label="${esc(sp.name)}分布示意圖" style="max-width:100%">
+    <path d="M70 8 L92 22 L104 55 L112 95 L108 140 L96 190 L78 232 L62 242 L48 205 L38 160 L34 110 L42 60 L54 25 Z" fill="#1f4630" stroke="#9be15d" stroke-width="1.5"/>
+    ${dots}
+    <text x="70" y="246" fill="#b9d8c0" font-size="9" text-anchor="middle">分布示意（非精確範圍）</text></svg>`;
+}
+function selectSpecies(id){
+  const sp=SPECIES.find(s=>s.id===id);
+  if(!sp)return null;
+  state.selectedId=id;
+  const d=$('detail');
+  d.innerHTML=`<div class="detail-grid"><div>
+    <div style="font-size:3.2rem">${sp.emoji}</div>
+    <h2 style="margin:.2rem 0">${esc(sp.name)} <span class="latin">${esc(sp.latin)}</span></h2>
+    ${badges(sp)}
+    <table>
+      <tr><th>身分</th><td>台灣${esc(sp.type)}（${esc(sp.cat)}）</td></tr>
+      <tr><th>保育等級</th><td>台灣：${esc(TW_LABEL[sp.tw])}（約略，以官方公告為準）<br>IUCN 紅皮書：${esc(sp.iucn)}（約略）</td></tr>
+      <tr><th>海拔</th><td>約 ${sp.altMin.toLocaleString()}–${sp.altMax.toLocaleString()} m${altBar(sp)}</td></tr>
+      <tr><th>棲地</th><td>${esc(sp.habitat)}</td></tr>
+      <tr><th>分布區域</th><td>${sp.regions.map(r=>r+'部').join('、')}（示意）</td></tr>
+      <tr><th>特徵</th><td>${esc(sp.features)}</td></tr>
+      <tr><th>小知識</th><td>${esc(sp.fun)}</td></tr>
+    </table></div>
+    <div style="text-align:center">${distSVG(sp)}<p class="muted">黃點為約略分布示意，非調查紀錄點位。</p>
+    <button class="ghost" id="detailClose">關閉詳情</button></div></div>`;
+  d.classList.add('open');
+  $('detailClose').addEventListener('click',()=>{d.classList.remove('open');state.selectedId=null;});
+  if(d.scrollIntoView)d.scrollIntoView({behavior:'smooth',block:'nearest'});
+  return sp;
+}
+// ---- Quiz ----
+function mulberry(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+const quiz={round:0,score:0,streak:0,current:null,options:[],cluesShown:0,answered:false,rng:Math.random};
+function quizClues(sp){
+  return [
+    `我是${sp.cat}，是台灣${sp.type}。`,
+    `我主要住在${sp.habitat}，海拔約 ${sp.altMin.toLocaleString()}–${sp.altMax.toLocaleString()} m。`,
+    `我的保育身分（約略）：台灣${TW_LABEL[sp.tw]}，IUCN ${sp.iucn}。`,
+    `特徵提示：${sp.features}`,
+    `小知識：${sp.fun}`
+  ];
+}
+function startQuiz(seed){
+  quiz.round=0;quiz.score=0;quiz.streak=0;
+  quiz.rng=(typeof seed==='number')?mulberry(seed):Math.random;
+  return nextQuiz();
+}
+function nextQuiz(){
+  quiz.round++;quiz.cluesShown=1;quiz.answered=false;
+  const idx=Math.floor(quiz.rng()*SPECIES.length);
+  quiz.current=SPECIES[idx];
+  const pool=SPECIES.filter(s=>s.id!==quiz.current.id);
+  const opts=[quiz.current];
+  while(opts.length<4){
+    const cand=pool[Math.floor(quiz.rng()*pool.length)];
+    if(!opts.includes(cand))opts.push(cand);
+  }
+  // shuffle
+  for(let i=opts.length-1;i>0;i--){const j=Math.floor(quiz.rng()*(i+1));[opts[i],opts[j]]=[opts[j],opts[i]];}
+  quiz.options=opts;
+  renderQuiz();
+  return quiz.current;
+}
+function quizPoints(){return Math.max(10,40-quiz.cluesShown*10);}
+function answerQuiz(id){
+  if(quiz.answered||!quiz.current)return null;
+  quiz.answered=true;
+  const correct=id===quiz.current.id;
+  const pts=correct?quizPoints():0;
+  if(correct){quiz.score+=pts;quiz.streak++;}else quiz.streak=0;
+  renderQuiz(id);
+  return {correct,points:pts,score:quiz.score,streak:quiz.streak,answer:quiz.current};
+}
+function revealClue(){
+  if(quiz.answered)return quiz.cluesShown;
+  quiz.cluesShown=Math.min(5,quiz.cluesShown+1);
+  renderQuiz();
+  return quiz.cluesShown;
+}
+function renderQuiz(chosenId){
+  $('quizScore').textContent=`第 ${quiz.round} 題｜總分 ${quiz.score}｜連勝 ${quiz.streak}`;
+  const clues=quizClues(quiz.current).slice(0,quiz.cluesShown);
+  const opts=quiz.options.map(sp=>{
+    let cls='quiz-opt';
+    if(quiz.answered&&sp.id===quiz.current.id)cls+=' correct';
+    else if(quiz.answered&&sp.id===chosenId)cls+=' wrong';
+    return `<button class="${cls}" data-quiz-opt="${sp.id}" ${quiz.answered?'disabled':''}>${sp.emoji} ${esc(sp.name)}</button>`;
+  }).join('');
+  let foot='';
+  if(quiz.answered){
+    const ok=chosenId===quiz.current.id;
+    foot=`<p>${ok?'🎉 答對了！':'❌ 答錯了'} 答案是 <strong>${quiz.current.emoji} ${esc(quiz.current.name)}</strong>（<em>${esc(quiz.current.latin)}</em>）。</p>
+      <button class="action" id="quizNext">下一題</button> <button class="ghost" id="quizRestart">重新開始</button>`;
+  }else{
+    foot=`<p class="small">目前答對可得 ${quizPoints()} 分。</p>
+      ${quiz.cluesShown<5?'<button class="ghost" id="quizClue">再給一條線索（扣分）</button>':''}`;
+  }
+  $('quizBody').innerHTML=clues.map((c,i)=>`<div class="clue">線索 ${i+1}：${esc(c)}</div>`).join('')+
+    `<div class="quiz-opts">${opts}</div>`+foot;
+  document.querySelectorAll('[data-quiz-opt]').forEach(b=>b.addEventListener('click',()=>answerQuiz(b.dataset.quizOpt)));
+  const nc=$('quizClue');if(nc)nc.addEventListener('click',revealClue);
+  const nx=$('quizNext');if(nx)nx.addEventListener('click',nextQuiz);
+  const rs=$('quizRestart');if(rs)rs.addEventListener('click',()=>startQuiz());
+}
+$('searchInput').addEventListener('input',e=>{state.q=e.target.value;render();});
+$('statusFilter').addEventListener('change',e=>{state.status=e.target.value;render();});
+$('altFilter').addEventListener('change',e=>{state.alt=e.target.value;render();});
+$('sortSelect').addEventListener('change',e=>{state.sort=e.target.value;render();});
+$('quizStart').addEventListener('click',()=>startQuiz());
+renderStats();render();
+window.__app={species:SPECIES,cats:CATS,state,filterSpecies,inAltBand,selectSpecies,distSVG,
+  quiz,startQuiz,nextQuiz,answerQuiz,revealClue,quizClues,quizPoints,TW_LABEL};
+</script>
+</body>
+</html>
